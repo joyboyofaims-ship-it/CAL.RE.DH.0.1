@@ -301,10 +301,72 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-a
 <div id="printRep"></div>
 <div id="deadOv" hidden style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:98;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.75);color:#ff2d4d;font-weight:800;padding:20px;pointer-events:none"><div id="deadOvT"></div></div>
 <script>window.onerror=function(m,u,l){var e=document.getElementById("err");e.hidden=false;e.textContent="Script error: "+m+" (line "+l+")"};</script>
+<style id="laptopLayout">
+/* Layout modes: Auto (laptop layout on wide screens), Laptop, Phone. Phone uses the original single column. */
+@media (min-width:1024px){
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .container{max-width:1600px;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:20px;row-gap:0;align-items:start}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .container>*{margin-bottom:16px}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]){padding:20px 28px}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .container>header{grid-column:1/-1;grid-row:1}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #guideCard{grid-column:1/-1;grid-row:2}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #deadBox{grid-column:1/-1;grid-row:3}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #monCard{grid-column:1;grid-row:4}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #trCard{grid-column:1;grid-row:5}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #resCard{grid-column:1;grid-row:6}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #vivaCard{grid-column:1;grid-row:7}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #logCard{grid-column:1;grid-row:8}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #ctlCard{grid-column:2;grid-row:4/10;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) #qsCard{grid-column:1;grid-row:9}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .metric-value{font-size:1.9rem}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) canvas#trend{height:clamp(300px,calc(100vh - 480px),620px)}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .log-box{height:320px;max-height:none}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .row4{max-width:760px}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) button:hover{filter:brightness(1.12)}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) button.ghost:hover{background:rgba(56,189,248,.12);filter:none}
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .qb,#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .gd{font-size:.92rem}
+}
+@media (min-width:1500px){
+#dog:not([data-layout="phone"]):not([data-layout="laptop"]) .container{grid-template-columns:minmax(0,1fr) 440px}
+}
+@media (min-width:700px){
+#dog[data-layout="laptop"] .container{max-width:1600px;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:20px;row-gap:0;align-items:start}
+#dog[data-layout="laptop"] .container>*{margin-bottom:16px}
+#dog[data-layout="laptop"]{padding:20px 28px}
+#dog[data-layout="laptop"] .container>header{grid-column:1/-1;grid-row:1}
+#dog[data-layout="laptop"] #guideCard{grid-column:1/-1;grid-row:2}
+#dog[data-layout="laptop"] #deadBox{grid-column:1/-1;grid-row:3}
+#dog[data-layout="laptop"] #monCard{grid-column:1;grid-row:4}
+#dog[data-layout="laptop"] #trCard{grid-column:1;grid-row:5}
+#dog[data-layout="laptop"] #resCard{grid-column:1;grid-row:6}
+#dog[data-layout="laptop"] #vivaCard{grid-column:1;grid-row:7}
+#dog[data-layout="laptop"] #logCard{grid-column:1;grid-row:8}
+#dog[data-layout="laptop"] #ctlCard{grid-column:2;grid-row:4/10;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin}
+#dog[data-layout="laptop"] #qsCard{grid-column:1;grid-row:9}
+#dog[data-layout="laptop"] .metric-value{font-size:1.9rem}
+#dog[data-layout="laptop"] canvas#trend{height:clamp(300px,calc(100vh - 480px),620px)}
+#dog[data-layout="laptop"] .log-box{height:320px;max-height:none}
+#dog[data-layout="laptop"] .row4{max-width:760px}
+#dog[data-layout="laptop"] button:hover{filter:brightness(1.12)}
+#dog[data-layout="laptop"] button.ghost:hover{background:rgba(56,189,248,.12);filter:none}
+#dog[data-layout="laptop"] .qb,#dog[data-layout="laptop"] .gd{font-size:.92rem}
+}
+@media (min-width:1500px){
+#dog[data-layout="laptop"] .container{grid-template-columns:minmax(0,1fr) 440px}
+}
+#dog .layoutSw{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+#dog .layoutSw button{padding:5px 12px;min-height:32px;font-size:.8rem;border-radius:999px;background:transparent;color:var(--accent);border:1px solid var(--accent);font-weight:600}
+#dog .layoutSw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+</style>
 <section id="dog">
 
 <div class="container">
-<header><h1>Dog CV Pharmacology CAL</h1><p>Virtual anesthetized canine hemodynamic simulator (Ex. 10)</p></header>
+<header><h1>Dog CV Pharmacology CAL</h1><p>Virtual anesthetized canine hemodynamic simulator (Ex. 10)</p>
+<div class="layoutSw" role="group" aria-label="Layout mode"><span>Layout:</span><button type="button" data-lay="auto" title="Laptop layout on wide screens, single column on phones">Auto</button><button type="button" data-lay="laptop" title="Graph on the left, controls on the right">Laptop</button><button type="button" data-lay="phone" title="Single column, as on a phone">Phone</button></div>
+<script>(function(){var d=document.getElementById("dog"),K="dogLayoutMode",m="auto";try{var v=localStorage.getItem(K);if(v==="auto"||v==="laptop"||v==="phone")m=v}catch(e){}
+function set(x,save){m=x;d.setAttribute("data-layout",x);var b=d.querySelectorAll(".layoutSw button");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-lay")===x?"true":"false");if(save){try{localStorage.setItem(K,x)}catch(e){}}}
+window.__dogLaptop=function(){return m==="laptop"?window.innerWidth>=700:(m==="auto"&&window.innerWidth>=1024)};
+var bs=d.querySelectorAll(".layoutSw button");for(var i=0;i<bs.length;i++)bs[i].addEventListener("click",function(){set(this.getAttribute("data-lay"),true)});
+set(m,false)})();</script></header>
 <div class="card" id="guideCard"><details id="guide"><summary>📘 App guide: how to use this simulator (tap to open)</summary><div class="gd">
 <h3>What this app is</h3><p>Simulates an anaesthetised dog on a chart recorder (Ex. No. 10, effect of drugs on dog blood pressure, MBBS practical). Give drugs or apply procedures and watch SBP/DBP/MAP and HR respond live. Reproduces the 20 standard observations and the Q1 to Q8 answer key. Baseline: HR 150 bpm, BP 120/75 mmHg (MAP 90).</p>
 <h3>Screen guide</h3><table><tr><th>Part</th><th>What it does</th></tr>
@@ -366,7 +428,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-a
 <div class="metric-box"><div class="metric-label">Blood pressure (mmHg)</div><div class="metric-value" id="bpDisplay">120 / 75</div></div>
 <div class="metric-box"><div class="metric-label">Heart rate (bpm)</div><div class="metric-value" id="hrDisplay" style="color:var(--accent)">150</div></div></div>
 <div class="status" id="chips"></div></div>
-<div class="card" id="trCard"><label id="trLabel">Live trend: last 90 s (green = MAP, blue = heart rate)</label><canvas id="trend"></canvas><div class="row4"><button id="pauseBtn">⏸ Pause</button><button class="ghost" id="zoOut">− Zoom</button><button class="ghost" id="zoIn">+ Zoom</button><button class="ghost" id="liveBtn">Live ⏩</button></div><div class="row4" style="grid-template-columns:1fr 48px;margin-top:6px"><button class="ghost" id="fitBtn">🎯 Fit scale: OFF (tap to magnify peaks)</button><button class="ghost" id="fitHelpBtn" aria-label="What is Fit scale?" aria-expanded="false" title="What is Fit scale?" style="font-weight:bold">?</button></div><div class="hint" id="fitHelp" hidden style="border:1px solid var(--line,#334155);border-radius:8px;padding:8px 10px"><b>How Fit scale works</b><br>• <b>OFF:</b> fixed scales. MAP (green, right) runs 0 to 200 mmHg and HR (blue, left) 40 to 240 bpm, with 10 equal gridlines. A label never changes, so a given height always means the same value. Small changes look small.<br>• <b>ON:</b> the axes are re-calculated from the part of the trace you are looking at (the visible time window), using 6 gridlines. MAP and HR are scaled <b>separately</b>. Each axis covers the lowest to highest value in view plus a little padding, then rounds to a tidy step (2, 5, 10, 20, 25, 40, 50 or 100 units per gridline). It never zooms in tighter than about 40 mmHg for MAP or 50 bpm for HR, so tiny wobbles are not blown up.<br><b>How to read it:</b> the numbers beside the gridlines <b>change</b> whenever the view changes: when a drug is injected, when you zoom, or when you drag back in time. Always read values from the labels at that moment, not from the height of the line. The same line height can mean 90 mmHg in one view and 150 in another. HR and MAP lines are no longer on a common scale, so a crossing of the blue and green lines means nothing. Use the dotted basal lines (green = basal MAP, blue = basal HR) to judge the change from baseline. Tap the graph to read exact values. Switch Fit scale OFF to see the true size of a response.<br><span style="opacity:.8">Tap ? again to hide this note.</span></div><div class="hint">Drag graph sideways to go back. Pinch, mouse wheel or buttons to zoom. Tap the graph to read MAP and HR at that moment (tap again to clear). Heart rate has its own scale on the left (blue) and blood pressure on the right (green). Dotted lines show the basal MAP (green) and basal HR (blue) of the animal.</div></div>
+<div class="card" id="trCard"><label id="trLabel">Live trend: last 90 s (green = MAP, blue = heart rate)</label><canvas id="trend"></canvas><div class="row4"><button id="pauseBtn">⏸ Pause</button><button class="ghost" id="zoOut">− Zoom</button><button class="ghost" id="zoIn">+ Zoom</button><button class="ghost" id="liveBtn">Live ⏩</button></div><div class="row4" style="grid-template-columns:1fr 1fr;margin-top:6px"><button class="ghost" id="panL" type="button" style="user-select:none;-webkit-user-select:none;touch-action:manipulation" title="Move the graph back in time (hold to keep moving)">◀ Left (earlier)</button><button class="ghost" id="panR" type="button" style="user-select:none;-webkit-user-select:none;touch-action:manipulation" title="Move the graph forward in time (hold to keep moving)">Right (later) ▶</button></div><div class="row4" style="grid-template-columns:1fr 48px;margin-top:6px"><button class="ghost" id="fitBtn">🎯 Fit scale: OFF (tap to magnify peaks)</button><button class="ghost" id="fitHelpBtn" aria-label="What is Fit scale?" aria-expanded="false" title="What is Fit scale?" style="font-weight:bold">?</button></div><div class="hint" id="fitHelp" hidden style="border:1px solid var(--line,#334155);border-radius:8px;padding:8px 10px"><b>How Fit scale works</b><br>• <b>OFF:</b> fixed scales. MAP (green, right) runs 0 to 200 mmHg and HR (blue, left) 40 to 240 bpm, with 10 equal gridlines. A label never changes, so a given height always means the same value. Small changes look small.<br>• <b>ON:</b> the axes are re-calculated from the part of the trace you are looking at (the visible time window), using 6 gridlines. MAP and HR are scaled <b>separately</b>. Each axis covers the lowest to highest value in view plus a little padding, then rounds to a tidy step (2, 5, 10, 20, 25, 40, 50 or 100 units per gridline). It never zooms in tighter than about 40 mmHg for MAP or 50 bpm for HR, so tiny wobbles are not blown up.<br><b>How to read it:</b> the numbers beside the gridlines <b>change</b> whenever the view changes: when a drug is injected, when you zoom, or when you drag back in time. Always read values from the labels at that moment, not from the height of the line. The same line height can mean 90 mmHg in one view and 150 in another. HR and MAP lines are no longer on a common scale, so a crossing of the blue and green lines means nothing. Use the dotted basal lines (green = basal MAP, blue = basal HR) to judge the change from baseline. Tap the graph to read exact values. Switch Fit scale OFF to see the true size of a response.<br><span style="opacity:.8">Tap ? again to hide this note.</span></div><div class="hint">Drag the graph sideways, or use the Left and Right buttons (tap, or hold to keep moving), to go back and forward in time. Pinch, Ctrl + mouse wheel or the zoom buttons to zoom (in the Laptop layout the mouse wheel alone scrolls the page). Tap the graph to read MAP and HR at that moment (tap again to clear). Heart rate has its own scale on the left (blue) and blood pressure on the right (green). Dotted lines show the basal MAP (green) and basal HR (blue) of the animal.</div></div>
 <div class="card controls" id="ctlCard">
 <div class="form-group"><label for="speedSelect">Simulation speed</label><select id="speedSelect"><option value="1">1x (real time)</option><option value="3">3x</option><option value="5" selected>5x</option><option value="10">10x</option><option value="15">15x</option><option value="20">20x</option></select></div>
 <div class="form-group"><label for="drugSelect">Intervention</label><select id="drugSelect"></select></div>
@@ -703,6 +765,13 @@ function zoomBy(f){const c=(viewEnd==null?S.t:viewEnd);win=Math.max(10,Math.min(
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶ Resume":"⏸ Pause";last=Date.now();tickAt=performance.now();if(!paused&&armed){armed=false;if(!S.dead&&sel.value!=="none")injectNow()}updInjLbl();needDraw=true};
 $("fitHelpBtn").onclick=()=>{const b=$("fitHelp");b.hidden=!b.hidden;$("fitHelpBtn").setAttribute("aria-expanded",String(!b.hidden))};
 $("fitBtn").onclick=()=>{fitOn=!fitOn;$("fitBtn").textContent=fitOn?"🎯 Fit scale: ON (tap for full scale)":"🎯 Fit scale: OFF (tap to magnify peaks)";needDraw=true};
+{const stepPan=(dir,f)=>{easing=false;panBy(-dir*win*f);needDraw=true};
+const hook=(id,dir)=>{const b=$(id);let t1=null,t2=null;const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null};
+b.addEventListener("pointerdown",e=>{if(b.disabled)return;stop();stepPan(dir,.2);t1=setTimeout(()=>{t2=setInterval(()=>{if(b.disabled){stop();return}stepPan(dir,.03)},50)},400)});
+["pointerup","pointerleave","pointercancel","blur"].forEach(n=>b.addEventListener(n,stop));
+b.addEventListener("click",e=>{if(e.detail===0&&!b.disabled)stepPan(dir,.2)});
+b.addEventListener("contextmenu",e=>e.preventDefault())};
+hook("panL",-1);hook("panR",1)}
 $("zoIn").onclick=()=>{zoomBy(.5);needDraw=true};$("zoOut").onclick=()=>{zoomBy(2);needDraw=true};$("liveBtn").onclick=()=>{if(viewEnd!=null){easeFrom=viewEnd;easeT0=performance.now();easing=true}needDraw=true};
 $("refreshBtn").onclick=()=>{paused=false;armed=false;updInjLbl();$("pauseBtn").textContent="⏸ Pause";$("injectBtn").disabled=!!S.dead;viewEnd=null;curT=null;win=90;fitOn=false;$("fitBtn").textContent="🎯 Fit scale: OFF (tap to magnify peaks)";last=Date.now();tickAt=performance.now();easing=false;lastChips=lastBp=lastHr=lastLbl=null;cv.width=0;cv.height=0;measure();needDraw=true;renderResults();draw();chips();logMessage("View refreshed (your results are kept).")};
 {const P=new Map;let d0=0,w0=0,mv=0;
@@ -711,7 +780,7 @@ cv.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;const px=P.g
 if(P.size==1)panBy((e.clientX-px)/pw*win);
 else if(P.size==2&&d0>10){const x=[...P.values()],d=Math.abs(x[0]-x[1]);const c=(viewEnd==null?S.t:viewEnd);win=Math.max(10,Math.min(600,w0*d0/d));if(viewEnd!=null)viewEnd=clampView(c)}});
 const up=e=>{if(e.type==="pointerup"&&P.size===1&&P.has(e.pointerId)&&mv<8)tapAt(e.clientX);P.delete(e.pointerId)};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-cv.addEventListener("wheel",e=>{e.preventDefault();easing=false;needDraw=true;zoomBy(e.deltaY>0?1.2:1/1.2)},{passive:false})}
+cv.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey)&&window.__dogLaptop&&window.__dogLaptop())return;e.preventDefault();easing=false;needDraw=true;zoomBy(e.deltaY>0?1.2:1/1.2)},{passive:false})}
 function tapAt(cx){needDraw=true;const r=cv.getBoundingClientRect(),L=30,pw=r.width-L-RM,t1=viewEnd==null?S.t:viewEnd,t0=t1-win,x=cx-r.left;if(x<L||x>L+pw||!S.hist.length)return;
 const t=t0+(x-L)/pw*win;if(curT!=null&&Math.abs((curT-t0)/win*pw+L-x)<18){curT=null;return}
 curT=Math.max(S.hist[0][0],Math.min(S.t,t))}
@@ -774,7 +843,7 @@ ot.innerHTML='<div style="font-size:2.4rem">☠️ THE DOG DIED</div>';ov.hidden
 window.dT1=setTimeout(function(){ot.innerHTML='<div style="font-size:1.5rem">(You killed it, you monster.)</div>'},1500);
 window.dT2=setTimeout(function(){ov.hidden=true},2500)}
 $("deadBox").hidden=!S.dead;
-$("injectBtn").disabled=!!S.dead;chips();if(ran)needDraw=true}
+$("injectBtn").disabled=!!S.dead;$("panR").disabled=(viewEnd==null);chips();if(ran)needDraw=true}
 document.addEventListener("click",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains("vimg"))t.parentNode.classList.toggle("big")});
 const QS=[
 {q:"Q1. Both common carotid arteries are occluded for 15 seconds. What changes occur in mean arterial pressure (MAP) and heart rate (HR)? Explain the mechanism.",g:{T:60,s:[[10,"occlusion",1,"Occl"]]},a:`<p><b>MAP rises</b> (observed: 90 to 130 mmHg, +40) for the 15 s of occlusion, with a small rise in HR (observed: 150 to 160), then returns to baseline on release.</p><ul><li>Occlusion lowers pressure at the carotid sinus, so baroreceptor firing (glossopharyngeal nerve) falls.</li><li>The brainstem (NTS, medulla) reads this as low BP: vagal tone falls and sympathetic outflow rises.</li><li>Result: arteriolar and venous vasoconstriction (alpha-1), more cardiac output (beta-1), higher HR.</li><li>Abolished by vagotomy (HR part) and by alpha/beta blockade (vascular and cardiac parts).</li><li>Your answer key names carotid-body chemoreceptor stimulation. Stagnant hypoxia during occlusion can add to the rise, but baroreceptor unloading is the main textbook mechanism.</li></ul>`},
