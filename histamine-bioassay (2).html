@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<script>try{var __t=localStorage.getItem("pcalTheme"),__c={night:"#0a0820",day:"#eef3ff",tom:"#12233a",bb:"#050a07"}[__t];if(__c){document.documentElement.setAttribute("data-pcal",__t);var __m=document.querySelector("meta[name=theme-color]");if(__m)__m.setAttribute("content",__c)}}catch(e){}</script>
+<link rel="icon" href="data:,">
+<title>Histamine Bioassay Simulator</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config = { darkMode: ['selector', '[data-theme="dark"]'] };</script>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--std:#dc2626;--std-bg:#fef2f2;--test:#2563eb;--test-bg:#eff6ff;--acc:#0f766e;--warn:#92400e;--warnbg:#fffbeb;--ok:#166534;--okbg:#ecfdf5;--field:#fff;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--ink:#e5e7eb;--mute:#94a3b8;--line:#263247;--std:#f87171;--std-bg:#2c1618;--test:#60a5fa;--test-bg:#14243b;--acc:#2dd4bf;--warn:#fbbf24;--warnbg:#2a2110;--ok:#4ade80;--okbg:#0f2a1d;--field:#0e1627;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.card-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+input,select{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 2px rgba(45,212,191,.2)}
+button{border:0;border-radius:8px;padding:9px 12px;font-size:14px;font-weight:600;cursor:pointer;color:#fff;background:var(--acc);transition:all .15s ease}
+button:hover{opacity:.92}button:active{transform:scale(.98)}
+button.btn-std{background:var(--std)}button.btn-test{background:var(--test)}
+button.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.scroll-area{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--field);-webkit-overflow-scrolling:touch}
+canvas{display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:middle}
+.seg-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg-btns button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.seg-btns button.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.note-box{border-radius:8px;padding:12px;font-size:13px;margin-top:12px;display:none;line-height:1.5}
+.note-box.warn{display:block;background:var(--warnbg);color:var(--warn);border:1px solid rgba(245,158,11,.25)}
+.note-box.ok{display:block;background:var(--okbg);color:var(--ok);border:1px solid rgba(16,185,129,.25)}
+.res-val{font-size:20px;font-weight:700;margin:4px 0}
+.badge-std{background:var(--std-bg);color:var(--std);border:1px solid var(--std)}
+.badge-test{background:var(--test-bg);color:var(--test);border:1px solid var(--test)}
+
+.qa{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--card)}
+.qa summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:14px;list-style:none}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"▸ ";color:var(--acc)}
+.qa[open] summary::before{content:"▾ "}
+.qa .ans{padding:0 12px 12px;font-size:13px;line-height:1.55}
+.qa .ans ul{margin:6px 0 6px 18px;padding:0;list-style:disc}
+.qa .ans li{margin-bottom:3px}
+.qa .key{background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:600}
+.qa .fun{background:var(--test-bg);color:var(--test);border-radius:8px;padding:8px 10px;margin-top:8px}
+.qa table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.qa th,.qa td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.qa th{background:var(--std-bg)}
+/* P.CAL menu themes */
+:root[data-pcal="night"]{--bg:#0a0820;--card:#15122e;--ink:#ece9ff;--mute:#a59fd0;--line:#2b2552;--acc:#a78bfa;--field:#0e0b24;--std:#f87171;--std-bg:#2c1618;--test:#60a5fa;--test-bg:#14243b;--warn:#fbbf24;--warnbg:#2a2110;--ok:#4ade80;--okbg:#0f2a1d;color-scheme:dark}
+:root[data-pcal="day"]{--bg:#eef3ff;--card:#fff;--ink:#1e1b3a;--mute:#5f6b8a;--line:#dcd8f2;--acc:#7c5cff;--field:#fff;--std:#dc2626;--std-bg:#fef2f2;--test:#2563eb;--test-bg:#eff6ff;--warn:#92400e;--warnbg:#fffbeb;--ok:#166534;--okbg:#ecfdf5;color-scheme:light}
+:root[data-pcal="tom"]{--bg:#12233a;--card:#1b3354;--ink:#eaf2ff;--mute:#9db4d3;--line:#2c4a74;--acc:#fbbf24;--field:#0e1c2f;--std:#f87171;--std-bg:#2c1618;--test:#60a5fa;--test-bg:#14243b;--warn:#fbbf24;--warnbg:#2a2110;--ok:#4ade80;--okbg:#0f2a1d;color-scheme:dark}
+:root[data-pcal="bb"]{--bg:#050a07;--card:#0c1812;--ink:#e6f2e6;--mute:#8fae98;--line:#1f3a2c;--acc:#9be37a;--field:#030705;--std:#f87171;--std-bg:#2c1618;--test:#60a5fa;--test-bg:#14243b;--warn:#fbbf24;--warnbg:#2a2110;--ok:#4ade80;--okbg:#0f2a1d;color-scheme:dark}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+html[data-pcal=night] body::before{background:radial-gradient(60% 40% at 15% 0%,rgba(124,92,255,.28),transparent 70%),radial-gradient(50% 35% at 100% 40%,rgba(34,211,238,.12),transparent 70%)}
+html[data-pcal=day] body::before{background:radial-gradient(60% 40% at 10% 0%,rgba(147,197,253,.5),transparent 70%),radial-gradient(50% 40% at 100% 35%,rgba(244,184,222,.4),transparent 70%)}
+html[data-pcal=tom] body::before{background:radial-gradient(60% 40% at 15% 0%,rgba(96,165,250,.28),transparent 70%),radial-gradient(45% 35% at 100% 45%,rgba(251,191,36,.14),transparent 70%)}
+html[data-pcal=bb] body::before{background:radial-gradient(60% 40% at 12% 0%,rgba(46,139,87,.38),transparent 70%),radial-gradient(50% 35% at 100% 30%,rgba(217,224,33,.14),transparent 70%),radial-gradient(60% 40% at 20% 100%,rgba(20,90,60,.35),transparent 70%)}
+#thm{display:flex;gap:6px;align-items:center;flex:none}
+#thm button{width:36px;height:36px;border-radius:50%;border:2px solid transparent;font-size:16px;line-height:1;padding:0;cursor:pointer;opacity:.75;box-shadow:0 2px 6px rgba(0,0,0,.25);color:inherit}
+#thm button.on{opacity:1;border-color:var(--accent,var(--ac,var(--acc,var(--brand,#888))));transform:scale(1.08)}
+#thm [data-t=night]{background:linear-gradient(135deg,#1a1240,#7c5cff 60%,#22d3ee)}
+#thm [data-t=day]{background:linear-gradient(135deg,#bfdbfe,#f9a8d4)}
+#thm [data-t=tom]{background:linear-gradient(135deg,#1e3a5f,#60a5fa 55%,#fbbf24)}
+#thm [data-t=bb]{background:linear-gradient(135deg,#06140f,#2e8b57 60%,#d9e021)}
+html[data-pcal=tom] button:not(.btn-std):not(.btn-test):not(.btn-ghost):not(#thm button),html[data-pcal=bb] button:not(.btn-std):not(.btn-test):not(.btn-ghost):not(#thm button){color:#1a1a1a}
+#thmrow{display:flex;justify-content:flex-end;margin:0 0 12px}
+
+/* ===== Apparatus (organ bath + kymograph) ===== */
+.ap-grid{display:flex;flex-direction:column;gap:16px}
+.ap-grid .card-box{margin-bottom:0}
+.ap-col{display:contents}
+.ap-a{order:1}.ap-d{order:2}.ap-k{order:3}.ap-c{order:4}
+@media(min-width:1024px){.ap-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.ap-col{display:flex;flex-direction:column;gap:16px;min-width:0}}
+.ap-hint{display:none}@media(max-width:640px){.ap-hint{display:block}}
+.ap-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid var(--line)}
+#apStage{position:relative;width:100%;aspect-ratio:800/480;overflow:hidden;background:#e4eef6}
+@media(max-width:640px){#apStage{min-width:580px}}
+#apStage svg,#apStage canvas,#apShade{position:absolute;display:block}
+#apSvg{inset:0;width:100%;height:100%}
+#bub{inset:0;width:100%;height:100%;pointer-events:none}
+#trace{left:3.75%;top:25.42%;width:15%;height:40.83%}
+#apShade{left:3.75%;top:25.42%;width:15%;height:40.83%;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.05) 22%,rgba(255,255,255,.28) 38%,rgba(0,0,0,0) 58%,rgba(0,0,0,.5))}
+#apWrap button{min-height:44px}
+#apWrap button[aria-pressed="true"]{outline:2px solid var(--acc);outline-offset:1px}
+.lbl{display:none;font-size:11px;fill:#12303f;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.on .lbl{display:block}
+.lead{stroke:#12303f;stroke-width:.8;fill:none;display:none}.on .lead{display:block}
+.adot{display:none;fill:#c0392b}.on .adot{display:block}
+.flow{stroke-dasharray:6 6;animation:apfl .5s linear infinite;opacity:0}
+.washing .flow{opacity:1}
+@keyframes apfl{to{stroke-dashoffset:-12}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+#apWrap:fullscreen{background:var(--bg);padding:10px;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+#apWrap.ap-full{position:fixed;inset:0;z-index:50;background:var(--bg);padding:10px;overflow:auto;border-radius:0}
+#apWrap:fullscreen #apStage,#apWrap.ap-full #apStage{min-width:0}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.gwrap>*{min-width:0;margin-bottom:0!important}
+@media(min-width:640px){.gwrap{grid-template-columns:minmax(0,1fr) 260px}.gctl>.grid{grid-template-columns:1fr!important}.gctl>.grid.grid-cols-2{grid-template-columns:1fr 1fr!important}}
+@media(min-width:1024px){.ap-grid .ap-col{display:contents}.ap-k{grid-column:1/-1;order:5}}
+</style>
+</head>
+<body class="p-3 sm:p-6 min-h-screen">
+<div class="max-w-6xl mx-auto wrap">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Histamine Bioassay Simulator</h1>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Guinea-pig ileum organ bath preparation &amp; concentration determination</p>
+    </div>
+    <button id="themeToggle" class="btn-ghost text-xs px-3 py-1.5 rounded-lg flex items-center gap-1">
+      <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+  </div>
+  <div id="thmrow"><span id="thm"><button type="button" data-t="night" aria-label="Neon night">🌙</button><button type="button" data-t="day" aria-label="Pastel day">☀️</button><button type="button" data-t="tom" aria-label="Tom blue and cheese">🧀</button><button type="button" data-t="bb" aria-label="Br Ba">🧪</button></span></div>
+
+
+  <div class="ap-grid">
+  <div class="ap-col">
+  <div class="card-box ap-a" id="apWrap">
+    <div class="flex items-center justify-between mb-2 gap-2">
+      <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Organ Bath &amp; Kymograph (Fig. 1)</h2>
+      <div class="flex gap-1.5"><button id="apLab" class="btn-ghost" aria-pressed="false">Labels</button><button id="apFs" class="btn-ghost" aria-label="Full screen" title="Full screen">&#x26F6;</button></div>
+    </div>
+    <div class="ap-scroll">
+<div id="apStage">
+<svg id="apSvg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".15" stop-color="#fff" stop-opacity=".1"/><stop offset=".85" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+<linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f5"/><stop offset="1" stop-color="#6fb4d8"/></linearGradient>
+<linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#7d8a95"/><stop offset=".4" stop-color="#e3e9ee"/><stop offset="1" stop-color="#6c7882"/></linearGradient>
+<linearGradient id="or" x1="0" x2="1"><stop offset="0" stop-color="#e58a22"/><stop offset=".5" stop-color="#f7b45c"/><stop offset="1" stop-color="#c8710f"/></linearGradient>
+<linearGradient id="dr" x1="0" x2="1"><stop offset="0" stop-color="#8d98a2"/><stop offset=".45" stop-color="#eef2f5"/><stop offset="1" stop-color="#7b8791"/></linearGradient>
+<radialGradient id="cl"><stop offset="0" stop-color="#9a55d6" stop-opacity=".85"/><stop offset=".6" stop-color="#b98ae6" stop-opacity=".35"/><stop offset="1" stop-color="#b98ae6" stop-opacity="0"/></radialGradient>
+<clipPath id="wclip"><rect x="262" y="252" width="256" height="171"/></clipPath>
+</defs>
+<!-- table -->
+<rect x="0" y="440" width="800" height="40" fill="#b9c4cd"/><rect x="0" y="440" width="800" height="4" fill="#8f9ba5"/>
+<!-- motor + drum -->
+<rect x="42" y="352" width="96" height="88" rx="6" fill="url(#or)" stroke="#a65d0a"/>
+<rect x="54" y="362" width="38" height="14" rx="2" fill="#222"/><text x="73" y="373" font-size="9" fill="#6f6" text-anchor="middle">RPM</text>
+<g id="g1" transform="translate(86 408)"><circle r="14" fill="none" stroke="#555" stroke-width="7" stroke-dasharray="5 4"/><circle r="8" fill="#777"/></g>
+<g id="g2" transform="translate(112 420)"><circle r="10" fill="none" stroke="#666" stroke-width="6" stroke-dasharray="4 3"/><circle r="5" fill="#888"/></g>
+<rect x="84" y="318" width="12" height="36" fill="url(#mt)"/>
+<ellipse cx="90" cy="122" rx="60" ry="10" fill="#aab5be"/>
+<rect x="30" y="122" width="120" height="196" fill="#f3ead2"/>
+<ellipse cx="90" cy="318" rx="60" ry="9" fill="#9aa6b0"/>
+<rect x="84" y="100" width="12" height="16" rx="2" fill="#667"/><rect x="76" y="96" width="28" height="7" rx="3" fill="#3a4650"/><rect x="68" y="108" width="44" height="6" rx="2" fill="url(#mt)"/><rect x="68" y="322" width="44" height="6" rx="2" fill="url(#mt)"/>
+<!-- stand + bath -->
+<rect x="240" y="425" width="300" height="14" rx="3" fill="#8a97a2"/>
+<rect x="378" y="439" width="26" height="2" fill="#6f7c87"/>
+<rect x="250" y="226" width="280" height="199" rx="14" fill="#cfe6f1" fill-opacity=".5" stroke="#8aaabb" stroke-width="1.5"/><rect x="522" y="270" width="6" height="140" rx="3" fill="#e0662a"/><rect x="523" y="272" width="2" height="136" fill="#ffb27a"/>
+<rect x="260" y="235" width="260" height="190" rx="10" fill="#dff0f8" fill-opacity=".45" stroke="#7a99ab" stroke-width="2"/>
+<g clip-path="url(#wclip)"><rect x="262" y="262" width="256" height="161" fill="url(#wt)" opacity=".9"/>
+<g class="wave"><path d="M222 262q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V280H222z" fill="#d7eef9" opacity=".8"/></g><path id="surf" fill="#d9f0fb" opacity=".9"/><path id="surf2" fill="none" stroke="#fff" stroke-width="1.8" opacity=".95"/><ellipse id="cloud" cx="415" cy="272" rx="0" ry="0" fill="url(#cl)" opacity="0"/></g>
+<rect x="266" y="240" width="5" height="176" rx="2.5" fill="url(#gl)"/><rect x="510" y="240" width="4" height="176" rx="2" fill="url(#gl)" opacity=".7"/>
+<path d="M262 280h10M262 295h6M262 310h10M262 325h6M262 340h10M262 355h6M262 370h10M262 385h6M262 400h10" stroke="#4d6b7d" stroke-width="1"/>
+
+<!-- coil -->
+<path d="M300 408q8 -16 16 0t16 0t16 0t16 0" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/>
+<path d="M300 408q8 -16 16 0t16 0t16 0t16 0" fill="none" stroke="#6aa6c4" stroke-width="2"/>
+<!-- aeration tube -->
+<path d="M252 205q22 -6 33 20V404" fill="none" stroke="#fff" stroke-width="6" opacity=".85"/><path d="M252 205q22 -6 33 20V404" fill="none" stroke="#6a8ea3" stroke-width="1.5"/>
+<!-- organ tube -->
+<rect x="355" y="245" width="30" height="172" rx="6" fill="#fff" fill-opacity=".25" stroke="#6a8ea3" stroke-width="1.6"/>
+<path d="M370 396v9q0 7 -7 7h-6" fill="none" stroke="#555" stroke-width="3" stroke-linecap="round"/><circle cx="370" cy="396" r="2.6" fill="#222"/>
+<path id="tisB" fill="none" stroke="#b34a5f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="tisT" fill="none" stroke="#e8909f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path id="tisD" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
+<line id="thr" stroke="#333" stroke-width="1.2"/><circle id="knot" cx="370" cy="340" r="2.8" fill="#222"/>
+<rect x="357" y="245" width="4" height="170" rx="2" fill="url(#gl)"/>
+<!-- stirrer -->
+<rect x="455" y="198" width="30" height="30" rx="4" fill="#d6dde3" stroke="#6c7882"/>
+<rect x="468" y="228" width="4" height="160" fill="#8a97a2"/>
+<g id="prop"></g>
+<!-- reservoir + inflow + outlet -->
+<rect x="654" y="30" width="6" height="410" fill="url(#mt)"/><rect x="618" y="56" width="38" height="5" rx="2" fill="#7d8a95"/><rect x="636" y="52" width="12" height="13" rx="2" fill="#4a555e"/><rect x="628" y="436" width="64" height="6" rx="2" fill="#6f7c87"/>
+<path d="M572 22h46v12q8 14 0 46h-46q-8 -32 0 -46z" fill="#dff0f8" stroke="#6a8ea3" stroke-width="1.6"/><rect x="574" y="48" width="42" height="30" fill="#8fc7e4" opacity=".8"/>
+<path d="M595 80V140H505V258" fill="none" stroke="#9fc4d8" stroke-width="5"/>
+<path class="flow" d="M595 80V140H505V258" fill="none" stroke="#2e8ab8" stroke-width="3"/>
+<rect x="436" y="425" width="8" height="14" fill="#8a97a2"/><rect x="433" y="430" width="14" height="5" rx="2" fill="#c0392b"/><rect x="590" y="116" width="10" height="14" rx="2" fill="#c0392b"/><circle cx="595" cy="123" r="2" fill="#fff"/>
+<path class="flow" d="M440 425V446" stroke="#2e8ab8" stroke-width="3"/>
+<circle id="odrip" cx="440" cy="436" r="0" fill="#4aa3cf"/>
+<!-- thermometer -->
+<rect x="532" y="262" width="7" height="110" rx="3" fill="#fff" stroke="#8a97a2"/><rect x="534" y="300" width="3" height="70" fill="#d33"/><text x="545" y="330" font-size="10" fill="#12303f">37°C</text>
+<!-- syringe -->
+<g id="syr">
+<rect x="404" y="58" width="22" height="92" rx="3" fill="#fff" fill-opacity=".7" stroke="#5c6b76" stroke-width="1.5"/>
+<rect x="406" y="100" width="18" height="48" fill="#b58be0" opacity=".55"/>
+<line x1="415" y1="150" x2="415" y2="222" stroke="#6c7882" stroke-width="2"/>
+<g id="plg"><rect x="406" y="60" width="18" height="38" fill="#2a2f35"/><rect x="413" y="20" width="4" height="42" fill="#555"/><rect x="402" y="14" width="26" height="7" rx="3" fill="#333"/></g>
+<path d="M404 70h7M404 80h5M404 90h7M404 100h5M404 110h7M404 120h5M404 130h7" stroke="#5c6b76" stroke-width="1"/><rect x="396" y="56" width="38" height="5" rx="2.5" fill="#5c6b76"/><path d="M406 150h18l-3 8h-12z" fill="#4a90c2" stroke="#2f5f84"/><rect x="404" y="58" width="4" height="90" rx="2" fill="url(#gl)"/></g>
+<circle id="drp" cx="415" cy="224" r="0" fill="#9a55d6"/>
+<!-- lever -->
+<rect x="316" y="190" width="8" height="46" fill="url(#mt)"/><rect x="308" y="232" width="24" height="6" rx="2" fill="#7d8a95"/><rect x="311" y="203" width="18" height="9" rx="2" fill="#4a555e"/><circle cx="315" cy="207.5" r="1.6" fill="#cdd6dc"/><circle cx="325" cy="207.5" r="1.6" fill="#cdd6dc"/><path d="M312 190h16l-3 -10h-10z" fill="#6c7882"/>
+<g id="lev"><rect x="150" y="186.5" width="220" height="6" rx="2.5" fill="#56646f"/><rect x="150" y="187" width="220" height="1.8" rx="1" fill="#b8c4cd"/><path d="M180 190v3M200 190v3M220 190v3M240 190v3M260 190v3M280 190v3" stroke="#cfd8de" stroke-width=".6"/><path d="M160 189l-10 4l10 3z" fill="#111"/><rect x="341" y="178" width="16" height="9" rx="2" fill="#4a555e"/><circle cx="349" cy="182.5" r="2" fill="#aab5be"/><rect x="364" y="185" width="10" height="10" rx="2" fill="#333"/><circle cx="369" cy="190" r="2.2" fill="#9aa6b0"/><circle cx="320" cy="190" r="7" fill="#8a97a2" stroke="#333" stroke-width="1.2"/><circle cx="320" cy="190" r="2.4" fill="#222"/></g>
+<!-- labels -->
+<g id="labels" fill="none" style="display:none">
+<path class="lead" d="M72 102L72 70M240 188L230 160M320 186L330 150M440 198L520 150M300 246L190 270M370 360L460 340M285 330L200 330M470 300L420 300M595 30L640 20M440 440L470 458"/>
+<text class="lbl" x="30" y="66">Kymograph drum</text><text class="lbl" x="170" y="154">Writing lever</text><text class="lbl" x="300" y="144">Pivot</text>
+<text class="lbl" x="522" y="146">Syringe (drug)</text><text class="lbl" x="150" y="276">Organ bath (PSS, 37°C)</text><text class="lbl" x="462" y="340">Tissue (ileum)</text>
+<text class="lbl" x="130" y="334">Aeration tube</text><text class="lbl" x="364" y="300" >Organ tube</text><text class="lbl" x="642" y="24">PSS reservoir</text><text class="lbl" x="440" y="472">Water outlet</text><path class="lead" d="M525 400L552 425"/><text class="lbl" x="554" y="432">Heater</text><path class="lead" d="M252 232L225 214"/><text class="lbl" x="130" y="212">Water jacket (37°C)</text><path class="lead" d="M598 123L662 108"/><text class="lbl" x="664" y="112">Stopcock</text>
+</g>
+</svg>
+<canvas id="trace" width="240" height="392"></canvas>
+<div id="shade"></div>
+<canvas id="bub" width="1600" height="960"></canvas>
+</div>
+    </div>
+    <p class="ap-hint text-xs mt-1" style="color:var(--mute)">Swipe sideways to see all parts, or tap &#x26F6; for full screen.</p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+      <button class="btn-std" id="apS">+ Standard</button><button class="btn-test" id="apT">+ Test</button>
+      <button class="btn-ghost" id="apWash">Wash</button><button class="btn-ghost" id="apDrum" aria-pressed="true">Drum: on</button>
+    </div>
+    <p id="apInfo" class="text-xs mt-2" style="color:var(--mute)"></p>
+  </div>
+  <div class="card-box ap-k">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Simulated Kymograph Tracing</h2>
+      <div class="text-xs text-slate-500">
+        <span class="dot" style="background:var(--std)"></span>Standard
+        <span class="dot" style="background:var(--test)"></span>Test (Unknown)
+      </div>
+    </div>
+    <div class="gwrap">
+    <div class="scroll-area mb-4" id="scroll"><canvas id="cv"></canvas></div>
+    <div class="gctl">
+    <h2 class="text-sm font-semibold mb-3 text-slate-700 dark:text-slate-200 uppercase tracking-wider">1. Dose Setup &amp; Control</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+      <div>
+        <label for="cs" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Standard Concentration (µg/mL)</label>
+        <input id="cs" type="number" inputmode="decimal" value="10" step="any" min="0">
+      </div>
+      <div>
+        <label for="vol" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Dose Volume (mL)</label>
+        <div class="flex gap-2">
+          <input id="vol" type="number" inputmode="decimal" value="0.2" step="any" min="0">
+          <button id="btnHalf" class="btn-ghost px-3 py-1 text-xs whitespace-nowrap" title="Halve volume">÷ 2</button>
+          <button id="btnDouble" class="btn-ghost px-3 py-1 text-xs whitespace-nowrap" title="Double volume">× 2</button>
+        </div>
+      </div>
+    </div>
+    <div class="mb-4">
+      <span class="text-xs text-slate-400 block mb-1">Quick Volume Select:</span>
+      <div class="flex flex-wrap gap-1.5" id="chips"></div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button class="btn-std" id="addS">+ Standard Dose</button>
+      <button class="btn-test" id="addT">+ Test Dose</button>
+      <button class="btn-ghost" id="undo">Undo Last</button>
+      <button class="btn-ghost" id="newU">Reset / New Unknown</button>
+    </div>
+    <div class="note-box" id="msg"></div>
+  </div>
+    </div>
+    <div class="mt-4">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Observation Table</h3>
+      <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+              <th class="p-2 text-center">#</th>
+              <th class="p-2">Type</th>
+              <th class="p-2 text-right">Conc. (µg/mL)</th>
+              <th class="p-2 text-right">Vol (mL)</th>
+              <th class="p-2 text-right">Dose (µg)</th>
+              <th class="p-2 text-right">Amplitude (mm)</th>
+              <th class="p-2 text-right">% Emax</th>
+            </tr>
+          </thead>
+          <tbody id="obsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  </div>
+  <div class="ap-col">
+  <div class="card-box ap-c">
+    <h2 class="text-sm font-semibold mb-3 text-slate-700 dark:text-slate-200 uppercase tracking-wider">2. Concentration Calculation &amp; Analysis</h2>
+    <div class="seg-btns">
+      <button id="mMatch" class="active">Matching Method</button>
+      <button id="mBr">Interpolation Method (Log-Dose)</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+      <div id="stdBox">
+        <label for="stdSel" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Standard Dose (S)</label>
+        <select id="stdSel"></select>
+      </div>
+      <div id="loBox" class="hidden">
+        <label for="loSel" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Lower Standard (S1)</label>
+        <select id="loSel"></select>
+      </div>
+      <div id="hiBox" class="hidden">
+        <label for="hiSel" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Higher Standard (S2)</label>
+        <select id="hiSel"></select>
+      </div>
+      <div>
+        <label for="testSel" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Test Dose (T)</label>
+        <select id="testSel"></select>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <button id="calc" class="w-full">Calculate Concentration</button>
+      <button class="btn-ghost w-full" id="reveal">Check with True Value</button>
+    </div>
+    <div class="note-box" id="out"></div>
+    <div class="note-box" id="truth"></div>
+  </div>
+
+  </div>
+  </div>
+
+  <details class="card-box cursor-pointer">
+    <summary class="font-semibold text-sm text-slate-700 dark:text-slate-200">Bioassay Principles &amp; Protocol</summary>
+    <div class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400 space-y-2 leading-relaxed">
+      <p><b>Guinea-Pig Ileum Assay:</b> Histamine causes dose-dependent smooth muscle contraction via H<sub>1</sub> receptors. Peak height (mm) and % of maximum contraction (% Emax) are read from the kymograph.</p>
+      <p><b>1. Matching Method:</b>
+      <br>Find a standard volume (V<sub>s</sub>) of known concentration (A<sub>s</sub>) giving the same response as the test volume (V<sub>t</sub>).
+      <br><code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-xs font-mono">Unknown Conc (A_t) = (A_s × V_s) / V_t</code></p>
+      <p><b>2. Interpolation Method:</b>
+      <br>Choose a lower standard (S<sub>1</sub>) and higher standard (S<sub>2</sub>) so the test response (R<sub>t</sub>) lies between R<sub>1</sub> and R<sub>2</sub>. Using semi-log dose-response linearity:
+      <br><code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-xs font-mono">Log(Dose_t) = Log(Dose_1) + [(R_t - R_1)/(R_2 - R_1)] × [Log(Dose_2) - Log(Dose_1)]</code></p>
+      <p><b>Working Range:</b> Use the near-linear middle portion of the log dose–response curve, approximately 20–80% of maximum, for interpolation. Responses outside this portion or at the 42 mm plateau are flagged.</p>
+      <p><b>Simulation Data &amp; Assumptions:</b> Responses are anchored to the ideal observations for a 10 µg/mL histamine standard: 0.1, 0.2, 0.4, 0.8, 1.6 and 3.2 mL give 7, 16, 22, 34, 42 and 42 mm, respectively. Values between these doses use log-dose interpolation. Below 1 µg, the tracing uses a conservative zero-response display when the extrapolated response would be negative; this is a display convention, not a measured threshold. Generated unknown concentrations, the 1 mm matching tolerance and the 10% score threshold are practice-simulator conventions, not published laboratory acceptance criteria.</p>
+    </div>
+  </details>
+
+  <div class="card-box">
+    <h2 class="text-sm font-semibold mb-1 text-slate-700 dark:text-slate-200 uppercase tracking-wider">Viva Questions &amp; Model Answers</h2>
+    <p class="text-xs mb-3" style="color:var(--mute)">Tap a question to open the answer. Written to match standard pharmacology textbook content (KDT).</p>
+
+    <details class="qa"><summary>1. Why is guinea-pig ileum preferred for histamine bioassay?</summary><div class="ans">
+      <div class="key">Because it is highly sensitive to histamine and gives graded, reproducible H<sub>1</sub>-mediated contractions when properly maintained.</div>
+      <ul>
+        <li><b>Very high sensitivity:</b> it is rich in H<sub>1</sub> receptors and contracts to histamine in the nanogram range, so even a tiny amount in a sample can be measured.</li>
+        <li><b>Graded, log-linear response:</b> the dose-response curve is approximately straight over a useful middle range on a log-dose scale, which supports matching and interpolation assays.</li>
+        <li><b>Stable baseline:</b> little spontaneous activity, and the tissue stays alive for hours in aerated Tyrode solution at 37 &deg;C.</li>
+        <li><b>H<sub>1</sub> mechanism can be tested:</b> an H<sub>1</sub> antagonist such as mepyramine competitively inhibits the contraction; atropine can be used to reduce muscarinic interference from acetylcholine in a sample.</li>
+        <li><b>Practical:</b> cheap, easy to mount, and gives reproducible contractions on repeated doses (with a regular washout interval).</li>
+      </ul>
+      <div class="fun">Fun fact: the guinea pig is famously histamine-sensitive. In guinea pigs, anaphylaxis kills mainly by severe bronchospasm, which is why they are also a classic allergy model.</div>
+    </div></details>
+
+    <details class="qa"><summary>2. How would a competitive antagonist affect the dose-response curve of histamine?</summary><div class="ans">
+      <div class="key">Parallel rightward shift of the curve, with the same maximum (Emax).</div>
+      <ul>
+        <li>An H<sub>1</sub> antagonist such as mepyramine or chlorpheniramine competes with histamine for the same receptor sites.</li>
+        <li>The curve shifts to the <b>right</b> and stays parallel, because more histamine is needed to get the same response (EC<sub>50</sub> rises, potency of histamine falls).</li>
+        <li><b>Emax is unchanged:</b> the block is <i>surmountable</i>. A large enough dose of histamine overcomes the antagonist.</li>
+        <li>The size of the shift is the <b>dose ratio</b>. The antagonist's potency is expressed as its <b>pA<sub>2</sub></b>: the negative log of the molar concentration of antagonist that makes you double the agonist dose to get the same effect.</li>
+      </ul>
+      <table><tr><th></th><th>Competitive</th><th>Non-competitive</th></tr>
+      <tr><td>Curve</td><td>Parallel shift to the right</td><td>Flattened, lower maximum</td></tr>
+      <tr><td>Emax</td><td>Unchanged</td><td>Reduced</td></tr>
+      <tr><td>Overcome by more agonist?</td><td>Yes</td><td>No</td></tr></table>
+    </div></details>
+
+    <details class="qa"><summary>3. Why is Tyrode's solution used? What is its physiological importance?</summary><div class="ans">
+      <div class="key">It copies the ionic make-up of extracellular fluid, so the isolated gut stays alive and contracts normally outside the body.</div>
+      <ul>
+        <li><b>NaCl:</b> keeps the fluid isotonic (correct osmotic balance) and supplies Na<sup>+</sup>.</li>
+        <li><b>KCl:</b> sets the resting membrane potential and excitability of the muscle.</li>
+        <li><b>CaCl<sub>2</sub>:</b> essential for excitation&ndash;contraction coupling. Without Ca<sup>2+</sup> smooth muscle will not contract to histamine.</li>
+        <li><b>MgCl<sub>2</sub> and NaH<sub>2</sub>PO<sub>4</sub>:</b> support membrane stability and help buffering.</li>
+        <li><b>NaHCO<sub>3</sub>:</b> bicarbonate buffer to hold the pH near 7.4.</li>
+        <li><b>Glucose:</b> energy source for the tissue.</li>
+      </ul>
+      <p>It is kept at <b>37 &deg;C</b> and bubbled with air or oxygen so the tissue gets oxygen for ATP and stays at body conditions.</p>
+      <div class="fun">Remember: <b>Ringer</b> is the classic solution for frog (amphibian) tissue, while <b>Tyrode</b> or Krebs is used for mammalian tissue such as guinea-pig ileum.</div>
+    </div></details>
+
+    <details class="qa"><summary>4. What are the physiological effects of histamine in the human body?</summary><div class="ans">
+      <div class="key">Histamine acts through four receptor types (H<sub>1</sub> to H<sub>4</sub>). Think: vessels, smooth muscle, stomach, heart, brain.</div>
+      <table>
+        <tr><th>Receptor</th><th>Main effects</th></tr>
+        <tr><td>H<sub>1</sub></td><td>Contracts bronchial and intestinal smooth muscle (bronchospasm, colic). Dilates small vessels through endothelial NO and raises capillary permeability (fall in BP, oedema, wheal). Stimulates sensory nerve endings (itch, pain). Promotes wakefulness in the brain.</td></tr>
+        <tr><td>H<sub>2</sub></td><td><b>Gastric acid secretion</b> from parietal cells (its most important physiological role). Cardiac stimulation: increased rate and force. Slower, sustained vasodilation.</td></tr>
+        <tr><td>H<sub>3</sub></td><td>Presynaptic autoreceptor, mainly in the brain: reduces release of histamine and other transmitters.</td></tr>
+        <tr><td>H<sub>4</sub></td><td>On immune cells (eosinophils, mast cells): chemotaxis and a role in inflammation and itch.</td></tr>
+      </table>
+      <ul>
+        <li><b>Triple response of Lewis</b> (intradermal histamine): red spot (capillary dilation), flare (axon-reflex arteriolar dilation) and wheal (increased permeability).</li>
+        <li><b>Brain:</b> a neurotransmitter for wakefulness, appetite control and the vestibular system. This is why first-generation antihistamines cause drowsiness.</li>
+        <li>Large doses also release adrenaline from the adrenal medulla.</li>
+        <li>Stored mainly in <b>mast cells and basophils</b>, in gastric ECL cells and in neurons.</li>
+      </ul>
+      <div class="fun">The name comes from the Greek <i>histos</i> (tissue). Dale and Laidlaw described its powerful actions in 1910, and it was later isolated from liver and lung tissue.</div>
+    </div></details>
+
+    <details class="qa"><summary>5. Name clinical conditions where histamine plays a major role.</summary><div class="ans">
+      <div class="key">Hives, nose, wheeze, acid and flush: allergy and stomach acid are the big two.</div>
+      <ul>
+        <li><b>Allergic conditions:</b> urticaria, allergic rhinitis (hay fever), angioedema, allergic conjunctivitis, pruritus, reactions to insect stings. Treated with H<sub>1</sub> antihistamines.</li>
+        <li><b>Anaphylactic shock</b> (type I hypersensitivity): mast-cell degranulation causes sudden vasodilation, hypotension and bronchospasm. Adrenaline is the life-saving drug (it is the physiological antagonist).</li>
+        <li><b>Bronchial asthma:</b> histamine contributes to bronchoconstriction, but H<sub>1</sub> blockers are only of limited use because other mediators matter more.</li>
+        <li><b>Peptic ulcer, GERD and Zollinger&ndash;Ellison syndrome:</b> excess acid, treated with H<sub>2</sub> blockers (for example famotidine, cimetidine).</li>
+        <li><b>Systemic mastocytosis and some carcinoid or gastric tumours:</b> excess histamine causes flushing, itching and diarrhoea.</li>
+        <li><b>Scombroid fish poisoning:</b> spoiled tuna or mackerel contains a lot of histamine, causing flushing, headache and rash soon after eating.</li>
+        <li><b>Drug-induced histamine release:</b> morphine, d-tubocurarine and vancomycin (red man syndrome) can cause flushing and hypotension without a true allergy.</li>
+        <li><b>Motion sickness and vertigo:</b> H<sub>1</sub> antagonists such as promethazine and cinnarizine help.</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var MAXMM = 42, MINMM = MAXMM * 0.2, MAXLINEARMM = MAXMM * 0.8, SLOT = 85, H = 240, BASE = 200, PX = 3.8;
+var events = [], U = newUnknown(), mode = 'match', lastEstimate = null;
+
+function newUnknown() { return Math.round((2 + Math.random() * 18) * 10) / 10; }
+function f(n, d) { return Number(n).toFixed(d === undefined ? 2 : d); }
+
+// Ideal observations for 10 ug/mL histamine: 0.1, 0.2, 0.4, 0.8,
+// 1.6 and 3.2 mL produce 7, 16, 22, 34, 42 and 42 mm, respectively.
+// Intermediate values use log-dose interpolation; values below 1 ug are
+// extrapolated only as a simulator convention, not as measured observations.
+var RESPONSE_POINTS = [[1, 7], [2, 16], [4, 22], [8, 34], [16, 42]];
+function mmFor(amountUg) {
+  if (!(amountUg > 0)) return 0;
+  if (amountUg >= 16) return MAXMM;
+  if (amountUg < 1) {
+    return Math.min(Math.max(7 + 9 * Math.log2(amountUg), 0), 7);
+  }
+  for (var i = 1; i < RESPONSE_POINTS.length; i++) {
+    var lo = RESPONSE_POINTS[i - 1], hi = RESPONSE_POINTS[i];
+    if (amountUg <= hi[0]) {
+      var fraction = Math.log2(amountUg / lo[0]) / Math.log2(hi[0] / lo[0]);
+      return lo[1] + fraction * (hi[1] - lo[1]);
+    }
+  }
+  return MAXMM;
+}
+
+function say(id, text, cls) {
+  var n = $(id);
+  if (!text) { n.className = 'note-box'; n.innerHTML = ''; return; }
+  n.className = 'note-box ' + cls;
+  n.innerHTML = text;
+}
+
+$('btnDouble').onclick = function () {
+  var v = parseFloat($('vol').value) || 0;
+  if (v * 2 <= 5) $('vol').value = f(v * 2, 2);
+};
+$('btnHalf').onclick = function () {
+  var v = parseFloat($('vol').value) || 0;
+  if (v / 2 >= 0.01) $('vol').value = f(v / 2, 2);
+};
+
+// Quick volume chips
+[0.1, 0.2, 0.4, 0.8, 1.6, 3.2].forEach(function (v) {
+  var b = document.createElement('button');
+  b.className = 'btn-ghost text-xs px-2.5 py-1';
+  b.textContent = v + ' mL';
+  b.onclick = function () { $('vol').value = v; };
+  $('chips').appendChild(b);
+});
+
+function addDose(type) {
+  var cs = parseFloat($('cs').value);
+  var v = parseFloat($('vol').value);
+  if (!(cs > 0) || !(v >= 0.01) || v > 5) {
+    say('msg', 'Enter a valid concentration (> 0) and dose volume between 0.01 and 5.0 mL.', 'warn');
+    return;
+  }
+  say('msg', '');
+  var totalDoseUg = (type === 'std' ? cs : U) * v;
+  var mm = Math.round(mmFor(totalDoseUg) * 10) / 10;
+  var pctEmax = Math.min(Math.round((mm / MAXMM) * 1000) / 10, 100);
+  events.push({ type: type, vol: v, cs: type === 'std' ? cs : null, doseUg: totalDoseUg, mm: mm, pctEmax: pctEmax });
+  render(true);
+}
+
+function render(toEnd) {
+  drawKymograph(toEnd);
+  updateObservationTable();
+  fillSelects();
+  lastEstimate = null;
+  say('out', '');
+  say('truth', '');
+}
+
+function drawKymograph(toEnd) {
+  var wrap = $('scroll'), cv = $('cv');
+  var cs = getComputedStyle(document.documentElement);
+  var ink = cs.getPropertyValue('--ink').trim() || '#0f172a';
+  var mute = cs.getPropertyValue('--mute').trim() || '#64748b';
+  var line = cs.getPropertyValue('--line').trim() || '#e2e8f0';
+  var cStd = cs.getPropertyValue('--std').trim() || '#dc2626';
+  var cTest = cs.getPropertyValue('--test').trim() || '#2563eb';
+
+  var reqWidth = Math.max(wrap.clientWidth, (events.length + 1) * SLOT + 60);
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = reqWidth * dpr;
+  cv.height = H * dpr;
+  cv.style.width = reqWidth + 'px';
+  cv.style.height = H + 'px';
+
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, reqWidth, H);
+  ctx.lineWidth = 1;
+
+  var m, y, x, X0 = 40;
+  // chart-paper grid: fine lines every 2 mm, stronger every 10 mm
+  ctx.strokeStyle = line;
+  for (m = 0; m <= 44; m += 2) {
+    y = BASE - m * PX;
+    ctx.globalAlpha = m % 10 ? 0.4 : 1;
+    ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(reqWidth, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 0.4;
+  for (x = X0; x <= reqWidth; x += 17) {
+    ctx.beginPath(); ctx.moveTo(x, BASE - 44 * PX); ctx.lineTo(x, BASE); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = mute; ctx.textAlign = 'right'; ctx.font = '11px system-ui, sans-serif';
+  for (m = 0; m <= 40; m += 10) ctx.fillText(m, X0 - 6, BASE - m * PX + 4);
+  ctx.fillText('mm', X0 - 6, BASE - 44 * PX + 4);
+
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  function baseline(from, to) {
+    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(from, BASE); ctx.lineTo(to, BASE); ctx.stroke();
+  }
+  var last = X0;
+  events.forEach(function (e, i) {
+    var xs = X0 + 14 + i * SLOT, py = BASE - e.mm * PX, xe = xs + SLOT - 12;
+    var col = e.type === 'std' ? cStd : cTest;
+    baseline(last, xs);
+    ctx.beginPath();
+    ctx.moveTo(xs, BASE);
+    ctx.bezierCurveTo(xs + 8, py, xs + 14, py, xs + 22, py);
+    ctx.bezierCurveTo(xs + 38, py, xs + 50, BASE, xe, BASE);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.14; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+    last = xe;
+    ctx.textAlign = 'center'; ctx.fillStyle = col;
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.fillText(f(e.mm, 1) + ' mm', xs + 22, Math.max(py - 8, 12));
+    ctx.fillText(e.type === 'std' ? 'Std' : 'Test', xs + 22, BASE + 16);
+    ctx.fillStyle = mute; ctx.font = '10px system-ui, sans-serif';
+    ctx.fillText(e.vol + ' mL', xs + 22, BASE + 30);
+  });
+  baseline(last, reqWidth);
+
+  if (toEnd) wrap.scrollLeft = wrap.scrollWidth;
+}
+
+function updateObservationTable() {
+  var tbody = $('obsTableBody');
+  if (events.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400 italic">No doses administered yet. Add standard or test doses above.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = events.map(function (e, i) {
+    var isStd = e.type === 'std';
+    return '<tr>' +
+      '<td class="p-2 text-center font-bold text-slate-500">' + (i + 1) + '</td>' +
+      '<td class="p-2"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + (isStd ? 'badge-std' : 'badge-test') + '">' + (isStd ? 'Standard' : 'Test (Unknown)') + '</span></td>' +
+      '<td class="p-2 text-right font-mono">' + (isStd ? f(e.cs, 2) : '—') + '</td>' +
+      '<td class="p-2 text-right font-mono">' + f(e.vol, 2) + '</td>' +
+      '<td class="p-2 text-right font-mono">' + (isStd ? f(e.doseUg, 2) : '—') + '</td>' +
+      '<td class="p-2 text-right font-bold text-teal-600 dark:text-teal-400 font-mono">' + f(e.mm, 1) + ' mm</td>' +
+      '<td class="p-2 text-right font-bold text-indigo-600 dark:text-indigo-400 font-mono">' + f(e.pctEmax, 1) + '%</td>' +
+    '</tr>';
+  }).join('');
+}
+
+function fillSelects() {
+  var opt = function (e, i) {
+    return '<option value="' + i + '">#' + (i + 1) + ' ' + (e.type === 'std' ? 'Std' : 'Test') + ' (' + e.vol + ' mL) → ' + f(e.mm, 1) + ' mm (' + f(e.pctEmax, 1) + '%)</option>';
+  };
+  var stds = events.map(function (e, i) { return e.type === 'std' ? opt(e, i) : ''; }).join('');
+  var tests = events.map(function (e, i) { return e.type === 'test' ? opt(e, i) : ''; }).join('');
+
+  ['stdSel', 'loSel', 'hiSel'].forEach(function (id) {
+    var s = $(id);
+    s.innerHTML = stds;
+    if (s.options.length) s.selectedIndex = s.options.length - 1;
+  });
+  $('testSel').innerHTML = tests;
+  if ($('testSel').options.length) $('testSel').selectedIndex = $('testSel').options.length - 1;
+
+  // Auto-bracket around the latest test dose
+  var t = null, lo = null, hi = null;
+  events.forEach(function (e) { if (e.type === 'test') t = e; });
+  if (t) {
+    events.forEach(function (e, i) {
+      if (e.type !== 'std') return;
+      if (e.mm <= t.mm && (lo === null || e.mm > events[lo].mm)) lo = i;
+      if (e.mm >= t.mm && (hi === null || e.mm < events[hi].mm)) hi = i;
+    });
+  }
+  if (lo !== null) $('loSel').value = String(lo);
+  if (hi !== null) $('hiSel').value = String(hi);
+}
+
+function flagRange(list) {
+  return list.some(function (e) { return e.mm < MINMM || e.mm > MAXLINEARMM; })
+    ? '<br><span class="font-semibold">⚠ Warning:</span> a response lies outside the approximately 20–80% Emax working range, so the result may be inaccurate.'
+    : '';
+}
+
+// Method toggle
+function setMode(m) {
+  mode = m;
+  $('mMatch').className = m === 'match' ? 'active' : '';
+  $('mBr').className = m === 'br' ? 'active' : '';
+  $('stdBox').className = m === 'match' ? '' : 'hidden';
+  $('loBox').className = m === 'br' ? '' : 'hidden';
+  $('hiBox').className = m === 'br' ? '' : 'hidden';
+  say('out', ''); say('truth', '');
+  lastEstimate = null;
+}
+$('mMatch').onclick = function () { setMode('match'); };
+$('mBr').onclick = function () { setMode('br'); };
+
+$('calc').onclick = function () {
+  var t = events[parseInt($('testSel').value, 10)];
+  if (!t) { say('out', 'Add at least one test dose first.', 'warn'); return; }
+  var est, html;
+
+  if (mode === 'match') {
+    var s = events[parseInt($('stdSel').value, 10)];
+    if (!s) { say('out', 'Add a standard dose first.', 'warn'); return; }
+    est = (s.cs * s.vol) / t.vol;
+    var diff = Math.abs(s.mm - t.mm);
+    html = 'Unknown conc = (A<sub>s</sub> × V<sub>s</sub>) / V<sub>t</sub><br>= (' + f(s.cs) + ' × ' + f(s.vol) + ') / ' + f(t.vol) +
+      '<div class="res-val">' + f(est) + ' µg/mL</div>' + flagRange([s, t]);
+    if (diff > 1.0) {
+      html += '<br>Responses differ by ' + f(diff, 1) + ' mm. Matching works best when S and T give nearly equal heights.';
+    }
+    say('out', html, diff > 1.0 || flagRange([s, t]) ? 'warn' : 'ok');
+  } else {
+    var lo = events[parseInt($('loSel').value, 10)];
+    var hi = events[parseInt($('hiSel').value, 10)];
+    if (!lo || !hi) { say('out', 'Add at least two standard doses first.', 'warn'); return; }
+    if (hi.mm <= lo.mm) { say('out', 'Higher standard must give a larger response than the lower standard.', 'warn'); return; }
+    if (t.mm < lo.mm || t.mm > hi.mm) { say('out', 'Test response (' + f(t.mm, 1) + ' mm) must lie between S1 (' + f(lo.mm, 1) + ' mm) and S2 (' + f(hi.mm, 1) + ' mm).', 'warn'); return; }
+    var logDt = Math.log10(lo.doseUg) + ((t.mm - lo.mm) / (hi.mm - lo.mm)) * (Math.log10(hi.doseUg) - Math.log10(lo.doseUg));
+    var doseT = Math.pow(10, logDt);
+    est = doseT / t.vol;
+    html = 'Log(Dose<sub>t</sub>) = ' + f(logDt, 3) + ' → Dose<sub>t</sub> = ' + f(doseT) + ' µg<br>' +
+      'Conc = Dose<sub>t</sub> / V<sub>t</sub> = ' + f(doseT) + ' / ' + f(t.vol) +
+      '<div class="res-val">' + f(est) + ' µg/mL</div>' + flagRange([lo, hi, t]);
+    say('out', html, flagRange([lo, hi, t]) ? 'warn' : 'ok');
+  }
+  lastEstimate = est;
+};
+
+$('reveal').onclick = function () {
+  if (lastEstimate === null) { say('truth', 'Calculate the concentration first.', 'warn'); return; }
+  var err = Math.abs(lastEstimate - U) / U * 100;
+  say('truth', 'True unknown concentration: <b>' + f(U, 1) + ' µg/mL</b><br>Your estimate: ' + f(lastEstimate) +
+    ' µg/mL (error ' + f(err, 1) + '%)', err <= 10 ? 'ok' : 'warn');
+};
+
+$('addS').onclick = function () { addDose('std'); };
+$('addT').onclick = function () { addDose('test'); };
+$('undo').onclick = function () { events.pop(); render(true); };
+$('newU').onclick = function () { events = []; U = newUnknown(); say('msg', ''); render(false); };
+
+// Theme toggle
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  $('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('themeLabel').textContent = t === 'dark' ? 'Light' : 'Dark';
+  drawKymograph(false);
+}
+$('themeToggle').onclick = function () {
+  var cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+};
+window.addEventListener('resize', function () { drawKymograph(false); });
+
+// Init
+applyTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+setMode('match');
+render(false);
+</script>
+<script>
+(function(){
+
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const queue=[];let c=0,target=0,drumOn=true,inj=null,washT=0,contact=0,t0=performance.now(),last=t0;
+const PX=170,PV=50; // pen arm, valve arm
+// trace canvas
+const tc=$('trace'),tx=tc.getContext('2d'),TW=tc.width,TH=tc.height;
+tx.fillStyle='#f3ead2';tx.fillRect(0,0,TW,TH);
+let acc=0,tickAcc=0,prevY=null,mark=0,cloudT=-1,cloudOp=.6;
+// bubbles
+const bc=$('bub'),bx=bc.getContext('2d'),bubs=[];let slosh=0;const parts=Array.from({length:56},()=>({a:Math.random()*6.28,r:12+Math.random()*34,y:272+Math.random()*120,s:.6+Math.random()*.8,z:Math.random()}));
+function give(mm,type){queue.push({mm:mm,type:type});if(queue.length>1)$('apInfo').textContent='Next dose waiting: '+queue.length+' in line.'}
+function resetAp(){queue.length=0;inj=null;target=0;contact=0;washT=0;c=0;prevY=null;mark=0;tx.fillStyle='#f3ead2';tx.fillRect(0,0,TW,TH);$('plg').setAttribute('transform','translate(0 0)');$('drp').setAttribute('r',0);$('apInfo').textContent='Ready. Press + Standard or + Test. The volume in the dose box is used.'}
+$('apWash').onclick=()=>{washT=4;target=0;contact=0;$('apInfo').textContent='Washing: fresh PSS comes in, old fluid goes out.'};
+$('apDrum').onclick=e=>{drumOn=!drumOn;e.target.textContent='Drum: '+(drumOn?'on':'off');e.target.setAttribute('aria-pressed',drumOn)};
+$('apLab').onclick=e=>{const on=$('apStage').classList.toggle('on');e.target.setAttribute('aria-pressed',on)};
+$('apS').onclick=()=>window.addDose('std');$('apT').onclick=()=>window.addDose('test');
+$('apFs').onclick=()=>{const w=$('apWrap');if(document.fullscreenElement){document.exitFullscreen()}else if(w.requestFullscreen){w.requestFullscreen().catch(()=>w.classList.toggle('ap-full'))}else w.classList.toggle('ap-full')};
+function tissue(ty){const n=14,bot=395;let a='';for(let i=0;i<=n;i++){const y=ty+(bot-ty)*i/n,x=370+Math.sin(i*1.3)*(2+c*3.5);a+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+ $('tisB').setAttribute('d',a);$('tisT').setAttribute('d',a);$('tisD').setAttribute('d',a);$('tisB').setAttribute('stroke-width',(8+c*3).toFixed(1));$('tisT').setAttribute('stroke-width',(4.5+c*2).toFixed(1))}
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const T=(now-t0)/1000;
+ if(!inj&&queue.length&&washT<=0&&contact<=0&&c<.12){const q=queue.shift();inj={t:0,mm:q.mm,type:q.type}}
+ // injection sequence
+ if(inj){inj.t+=dt;const p=inj.t;
+  $('plg').setAttribute('transform','translate(0 '+(Math.min(1,p/.6)*34).toFixed(1)+')');
+  const d=$('drp');
+  if(p>.5&&p<1.1){const q=(p-.5)/.6;d.setAttribute('r',4*(1-q*.3));d.setAttribute('cy',224+q*q*38)}
+  else if(p<=.5&&p>.25){d.setAttribute('r',Math.min(4,(p-.25)*16));d.setAttribute('cy',224)}
+  else d.setAttribute('r',0);
+  if(p>=1.1&&!inj.done){inj.done=1;cloudT=0;cloudOp=.3+.6*Math.min(1,inj.mm/42);if(drumOn)mark=inj.type==='std'?'S':'T';slosh=3;for(let i=0;i<10;i++)bubs.push({x:415+(Math.random()-.5)*12,y:263,r:1+Math.random()*1.5,v:-(15+Math.random()*30),p:Math.random()*6,w:1});target=Math.max(0,Math.min(1,inj.mm/42));contact=7;
+   $('apInfo').textContent='Drug is in the bath. Tissue contracts (higher dose = bigger curve). It washes by itself after a short contact time.'}
+  if(p>1.6){$('plg').setAttribute('transform','translate(0 0)');inj=null}}
+ // contact timer -> auto wash
+ if(contact>0){contact-=dt;if(contact<=0){washT=4;target=0;$('apInfo').textContent='Contact time over: washing.'}}
+ if(washT>0){washT-=dt;if(washT<=0)$('apStage').classList.remove('washing')}
+ $('apStage').classList.toggle('washing',washT>0);
+ // tissue response
+ const tau=target>c?2:(washT>0?1.4:3);c+=(target-c)*(1-Math.exp(-dt/tau));
+ const cn=Math.max(0,c+.012*(Math.sin(T*2.3)+.5*Math.sin(T*3.7))+(target>.02?c*.05*Math.sin(T*6.5):0));
+ const th=cn*12*Math.PI/180,deg=cn*12;
+ $('lev').setAttribute('transform','rotate('+deg.toFixed(2)+' 320 190)');
+ const ex=320+PV*Math.cos(th),ey=190+PV*Math.sin(th),ty=ey+150;
+ const L=$('thr');L.setAttribute('x1',ex);L.setAttribute('y1',ey);L.setAttribute('x2',370);L.setAttribute('y2',ty);
+ tissue2(ty,T);$('knot').setAttribute('cy',ty);
+ // water surface waves
+ slosh*=Math.exp(-dt*1.2);if(washT>0)slosh=Math.max(slosh,1.8);
+ {const a1=.7+slosh*.5;let sp='';for(let x=262;x<=518;x+=6){const dx=x-470,bb=Math.exp(-dx*dx/500),ed=Math.exp(-(x-262)/7)+Math.exp(-(518-x)/7),y=261+Math.sin(x*.06+T*2.4)*a1+Math.sin(x*.11-T*3.3)*a1*.6+Math.sin(T*18+x*.2)*bb*.8+bb*1.4-ed*2.4;sp+=(x==262?'M':'L')+x+' '+y.toFixed(1)}$('surf2').setAttribute('d',sp);$('surf').setAttribute('d',sp+'L518 268L262 268Z')}
+ // drug cloud spreading in bath
+ if(cloudT>=0){cloudT+=dt*(washT>0?2.5:1);const q=cloudT,cl=$('cloud');if(q>10){cloudT=-1;cl.setAttribute('opacity',0)}else{const r=8+q*9;cl.setAttribute('rx',r);cl.setAttribute('ry',r*.65);cl.setAttribute('cy',272+q*12);cl.setAttribute('opacity',(cloudOp*Math.max(0,1-q/10)).toFixed(2))}}
+ // stirrer, gears, outlet drip
+ {const bl=[];for(let k=0;k<3;k++){const a=T*14+k*2.094;bl.push([Math.sin(a),Math.cos(a)])}bl.sort((u,v)=>u[1]-v[1]);let p='';for(const [s,cs] of bl){p+='<ellipse cx="'+(470+s*20).toFixed(1)+'" cy="'+(388+cs*2).toFixed(1)+'" rx="'+(3+10*Math.abs(cs)).toFixed(1)+'" ry="3.2" fill="'+(cs>0?'#8a9aa6':'#5b6a75')+'" opacity="'+(.7+.3*cs).toFixed(2)+'" stroke="#3a4650" stroke-width=".6"/>'}$('prop').innerHTML=p+'<circle cx="470" cy="388" r="3.4" fill="#33424d"/>'}
+ if(drumOn){$('g1').setAttribute('transform','translate(86 408) rotate('+(T*60%360)+')');$('g2').setAttribute('transform','translate(112 420) rotate('+(-T*90%360)+')')}
+ $('odrip').setAttribute('r',washT>0?3:0);$('odrip').setAttribute('cy',436+((T*3)%1)*8);
+ // kymograph trace
+ const tipY=190-PX*Math.sin(th),cy=(tipY-122)*2;
+ if(drumOn){acc+=dt*60;tickAcc+=dt*60;const n=Math.floor(acc);acc-=n;
+  if(n>0){tx.drawImage(tc,-n,0);tx.fillStyle='#f3ead2';tx.fillRect(TW-n,0,n,TH);tx.fillStyle='rgba(120,100,60,.14)';for(let y=20;y<TH;y+=40)tx.fillRect(TW-n,y,n,1);
+   if(mark){tx.fillStyle=mark==='S'?'#c0392b':'#1f5fbf';tx.fillRect(TW-3,0,2,34);tx.font='bold 15px sans-serif';tx.fillText(mark,TW-20,26);mark=0}if(tickAcc>=60){tickAcc-=60;tx.fillStyle='rgba(120,100,60,.35)';tx.fillRect(TW-3,TH-14,1.5,14)}
+   tx.strokeStyle='#1d1d1d';tx.lineWidth=2.2;tx.lineJoin='round';tx.beginPath();tx.moveTo(TW-n-1,prevY==null?cy:prevY);tx.lineTo(TW-1,cy);tx.stroke()}}
+ prevY=cy;
+ // bubbles
+ if(Math.random()<.45)bubs.push({x:285+(Math.random()-.5)*3,y:404,r:1.2+Math.random()*2.2,v:28+Math.random()*30,p:Math.random()*6});
+ if(washT>0&&Math.random()<.5)bubs.push({x:505+(Math.random()-.5)*4,y:262,r:1.5+Math.random()*1.5,v:-30,p:Math.random()*6,w:1});
+ bx.clearRect(0,0,1600,960);
+ for(const p of parts){p.a+=dt*(5.5-p.r*.08)*p.s;p.y+=Math.sin(T*.7+p.z*9)*.06;const x=470+p.r*Math.cos(p.a),y=p.y+p.r*Math.sin(p.a)*.13,f=Math.sin(p.a)>0?1:.45;bx.beginPath();bx.arc(x*2,y*2,2.8*(.7+p.z*.5),0,6.283);bx.fillStyle='rgba(255,255,255,'+(.5*f)+')';bx.fill()}
+ bx.save();bx.strokeStyle='rgba(255,255,255,.55)';bx.lineWidth=1.4;bx.setLineDash([10,12]);for(let k=0;k<3;k++){bx.lineDashOffset=-T*70*(1+k*.3);bx.beginPath();bx.ellipse(940,(262+slosh*.2)*2,(8+k*7)*2,(1.6+k*.5)*2,0,0,6.283);bx.stroke()}bx.restore();
+ for(let k=0;k<5;k++){const x=290+k*50+Math.sin(T*1.1+k*2)*14,y=275+Math.sin(T*1.7+k)*3;bx.fillStyle='rgba(255,255,255,.22)';bx.fillRect(x*2,y*2,32,3.2)}
+ for(let i=bubs.length-1;i>=0;i--){const b=bubs[i];b.y-=b.v*dt;b.x+=Math.sin(T*4+b.p)*.25;
+  if(b.y<262&&!b.w||b.y>380&&b.w){bubs.splice(i,1);continue}
+  bx.beginPath();bx.arc(b.x*2,b.y*2,b.r*2,0,6.283);bx.fillStyle='rgba(255,255,255,.35)';bx.fill();bx.strokeStyle='rgba(255,255,255,.9)';bx.lineWidth=1.3;bx.stroke();
+  bx.beginPath();bx.arc(b.x*2-b.r*.5,b.y*2-b.r*.6,b.r*.5,0,6.283);bx.fillStyle='rgba(255,255,255,.95)';bx.fill()}
+ requestAnimationFrame(frame)}
+function tissue2(ty,T){const n=26,bot=394,len=bot-ty,hw=5+c*3.4,spd=c>.05?8:2,pts=[];for(let i=0;i<=n;i++){const u=i/n,y=ty+len*u,x=370+Math.sin(u*9+T*.9)*(.8+c*1.6),tp=.4+.6*Math.min(1,u*5,(1-u)*5),w=(hw+Math.sin(u*Math.PI)*1.2+Math.sin(u*15-T*spd)*(.5+c*1.8)+Math.sin(u*5+T*1.4)*.5)*tp;pts.push([x,y,w])}
+ const L=pts.map((p,i)=>(i?'L':'M')+(p[0]-p[2]).toFixed(1)+' '+p[1].toFixed(1)).join(''),R=pts.slice().reverse().map(p=>'L'+(p[0]+p[2]).toFixed(1)+' '+p[1].toFixed(1)).join(''),ctr=pts.map((p,i)=>(i?'L':'M')+(p[0]-p[2]*.35).toFixed(1)+' '+p[1].toFixed(1)).join('');let ring='';for(let i=2;i<n-1;i+=2){const p=pts[i];ring+='M'+(p[0]-p[2]+.8).toFixed(1)+' '+p[1].toFixed(1)+'q'+p[2].toFixed(1)+' '+(2+c*2).toFixed(1)+' '+(2*p[2]-1.6).toFixed(1)+' 0'}
+ const b=$('tisB'),t=$('tisT'),d=$('tisD');b.setAttribute('d',L+R+'Z');b.setAttribute('fill','#d4687b');b.setAttribute('stroke','#8c2d44');b.setAttribute('stroke-width','1.3');b.setAttribute('stroke-linejoin','round');t.setAttribute('d',ctr);t.setAttribute('stroke','#f6bcc6');t.setAttribute('stroke-width','2.2');t.setAttribute('stroke-opacity','.75');d.setAttribute('d',ring);d.setAttribute('stroke','#8c2d44');d.setAttribute('stroke-opacity','.5');d.setAttribute('stroke-width','1');d.removeAttribute('stroke-dasharray')}
+{const S=$('apSvg'),g=document.createElementNS(NS,'g');g.id='lb2';
+const LB=[['Kymograph drum with paper',8,78,'start',36,82,48,124],['Response curve',160,112,'start',175,116,151,172],['Frontal writing lever',172,172,'start',236,175,236,187],['Pivot',302,170,'start',314,174,320,187],['Load',336,152,'start',349,155,349,177],['Syringe (drug)',440,84,'start',438,80,426,84],['PSS reservoir',562,36,'end',564,40,572,40],['Stirrer',512,214,'start',510,212,486,212],['Organ bath',244,300,'end',246,296,261,300],['Water jacket',240,226,'end',242,230,254,240],['Aeration tube',244,340,'end',246,336,285,336],['Glass coil',244,400,'end',246,396,303,406],['Organ tube',392,290,'start',390,286,385,290],['Intact tissue|(ileum)',392,372,'start',390,370,378,368],['Heater',544,396,'start',542,392,528,392],['Thermometer',546,276,'start',544,274,538,276],['Stopcock',584,112,'end',586,114,592,119],['Water outlet (clamp)',456,468,'start',454,464,443,437],['Stand of organ bath',300,458,'start',330,454,330,440],['Gear with clutch',146,436,'start',144,430,124,424],['Electrical unit',146,372,'start',144,370,138,372]];
+for(const [t,tx,ty,an,lx,ly,px,py] of LB){const ln=document.createElementNS(NS,'line');ln.setAttribute('class','lead');ln.setAttribute('x1',lx);ln.setAttribute('y1',ly);ln.setAttribute('x2',px);ln.setAttribute('y2',py);g.appendChild(ln);const dt=document.createElementNS(NS,'circle');dt.setAttribute('class','adot');dt.setAttribute('cx',px);dt.setAttribute('cy',py);dt.setAttribute('r',2.2);g.appendChild(dt);const tt=document.createElementNS(NS,'text');tt.setAttribute('class','lbl');tt.setAttribute('text-anchor',an);t.split('|').forEach((s,i)=>{const sp=document.createElementNS(NS,'tspan');sp.setAttribute('x',tx);sp.setAttribute('y',ty+i*12);sp.textContent=s;tt.appendChild(sp)});g.appendChild(tt)}
+S.appendChild(g)}
+
+const _ad=window.addDose;window.addDose=function(t){const n=events.length;_ad(t);if(events.length>n){const e=events[events.length-1];give(e.mm,e.type)}};
+const _rn=window.render;window.render=function(x){_rn(x);if(events.length===0)resetAp()};
+resetAp();
+tissue(340);requestAnimationFrame(frame);
+
+})();
+</script>
+<script>(function(){var PC={night:{d:1,c:"#0a0820"},day:{d:0,c:"#eef3ff"},tom:{d:1,c:"#12233a"},bb:{d:1,c:"#050a07"}},R=document.documentElement,bs=document.querySelectorAll("#thm button");
+function mark(){var c=R.getAttribute("data-pcal")||(R.getAttribute("data-theme")==="dark"?"night":"day");bs.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-t")===c)})}
+function save(k){try{localStorage.setItem("pcalTheme",k)}catch(e){}var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content",PC[k].c)}
+function setPc(k){R.setAttribute("data-pcal",k);applyTheme(PC[k].d?"dark":"light");save(k);mark()}
+bs.forEach(function(b){b.addEventListener("click",function(){setPc(b.getAttribute("data-t"))})});
+document.getElementById("themeToggle").addEventListener("click",function(){var k=R.getAttribute("data-theme")==="light"?"day":((R.getAttribute("data-pcal")||"day")==="day"?"night":R.getAttribute("data-pcal"));R.setAttribute("data-pcal",k);save(k);mark()});
+var s=null;try{s=localStorage.getItem("pcalTheme")}catch(e){}if(s&&PC[s])setPc(s);else mark()})();</script>
+</body>
+</html>
